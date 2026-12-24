@@ -1,0 +1,35 @@
+x-node: &node
+  build: .
+  command: python -m uvicorn kvstore.node:from_env --factory --host 0.0.0.0 --port 8300 --no-access-log
+  environment:
+    NODE_DB: /data/node.db
+services:
+  gateway:
+    build: .
+    ports: ["127.0.0.1:8007:8007"]
+    environment:
+      META_DB: /data/gateway.db
+      NODE_0: http://atlas:8300
+      NODE_1: http://birch:8300
+      NODE_2: http://cedar:8300
+      NODE_3: http://delta:8300
+    volumes: ["gateway:/data"]
+    depends_on: [atlas, birch, cedar, delta]
+  atlas:
+    <<: *node
+    volumes: ["atlas:/data"]
+  birch:
+    <<: *node
+    volumes: ["birch:/data"]
+  cedar:
+    <<: *node
+    volumes: ["cedar:/data"]
+  delta:
+    <<: *node
+    volumes: ["delta:/data"]
+volumes:
+  gateway:
+  atlas:
+  birch:
+  cedar:
+  delta:
